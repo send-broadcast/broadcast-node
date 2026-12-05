@@ -232,6 +232,8 @@ await client.sequences.create({ label: 'Onboarding' });
 await client.sequences.addSubscriber(id, { email: 'ada@example.com' });
 await client.sequences.removeSubscriber(id, 'ada@example.com');
 await client.sequences.listSubscribers(id, { page: 1 });
+// Why subscribers do or do not get the email (Broadcast 3.13+): backlog, server room, errors, findings
+await client.sequences.diagnostics(id);
 
 await client.sequences.listSteps(id);
 await client.sequences.createStep(id, { subject: 'Day 1' });

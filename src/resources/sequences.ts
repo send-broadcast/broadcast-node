@@ -45,6 +45,11 @@ export class Sequences extends BaseResource {
     return this.httpGet<T>(`/api/v1/sequences/${sequenceId}/list_subscribers`, { page: params.page ?? 1 });
   }
 
+  /** Why subscribers do or do not get the sequence email, in one read (Broadcast 3.13+). */
+  diagnostics<T = any>(sequenceId: Id): Promise<T> {
+    return this.httpGet<T>(`/api/v1/sequences/${sequenceId}/diagnostics`);
+  }
+
   // --- Steps ---
   //
   // Steps hang off the sequences resource rather than living at

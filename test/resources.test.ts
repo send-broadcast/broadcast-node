@@ -294,6 +294,9 @@ describe('Sequences', () => {
     await h.client.sequences.listSubscribers(3, { page: 2 });
     assert.equal(h.last().path, '/api/v1/sequences/3/list_subscribers');
     assert.equal(h.last().query.get('page'), '2');
+
+    await h.client.sequences.diagnostics(3);
+    assert.deepEqual([h.last().method, h.last().path], ['GET', '/api/v1/sequences/3/diagnostics']);
   });
 
   test('steps wrap attributes under sequence_step', async () => {
