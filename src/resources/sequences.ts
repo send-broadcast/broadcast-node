@@ -41,8 +41,25 @@ export class Sequences extends BaseResource {
     return this.httpDelete<T>(`/api/v1/sequences/${sequenceId}/remove_subscriber`, { subscriber: { email } });
   }
 
-  listSubscribers<T = any>(sequenceId: Id, params: { page?: number } = {}): Promise<T> {
-    return this.httpGet<T>(`/api/v1/sequences/${sequenceId}/list_subscribers`, { page: params.page ?? 1 });
+  /**
+   * Subscribers enrolled in the sequence. The filters (Broadcast 3.13+) are sent
+   * only when given: `status` (active, completed, paused, busy, error, removed),
+   * `step_id`, and `waiting_for_room` (sent as `true`/`false`).
+   */
+  listSubscribers<T = any>(
+    sequenceId: Id,
+    params: {
+      page?: number;
+      status?: 'active' | 'completed' | 'paused' | 'busy' | 'error' | 'removed';
+      step_id?: Id;
+      waiting_for_room?: boolean;
+    } = {},
+  ): Promise<T> {
+    const query: Params = { page: params.page ?? 1 };
+    if (params.status !== undefined) query.status = params.status;
+    if (params.step_id !== undefined) query.step_id = params.step_id;
+    if (params.waiting_for_room !== undefined) query.waiting_for_room = params.waiting_for_room ? 'true' : 'false';
+    return this.httpGet<T>(`/api/v1/sequences/${sequenceId}/list_subscribers`, query);
   }
 
   /** Why subscribers do or do not get the sequence email, in one read (Broadcast 3.13+). */

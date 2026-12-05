@@ -8,6 +8,14 @@ All notable changes to this project will be documented in this file.
 
 - `sequences.diagnostics(id)`: why subscribers do or do not get the sequence email, in one read,
   `GET /api/v1/sequences/{id}/diagnostics` (Broadcast 3.13).
+- `broadcasts.diagnostics(id)`: why a broadcast is slow, stuck or failing (progress, pacing, errors, server room,
+  an estimate and findings), `GET /api/v1/broadcasts/{id}/diagnostics` (Broadcast 3.13).
+- `emailServers.usage(id)`: the hourly limit used by email type, room left per type, a provider block, what waits
+  for room and findings, `GET /api/v1/email_servers/{id}/usage` (Broadcast 3.13).
+- `channelHealth()` (`discovery.channelHealth()`): what is wrong in the channel; each finding names the diagnostics
+  call to make next, `GET /api/v1/channel_health` (Broadcast 3.13).
+- `sequences.listSubscribers` takes optional filters `status`, `step_id` and `waiting_for_room` (Broadcast 3.13),
+  sent only when given.
 
 ## [0.9.1] - 2026-11-17
 

@@ -90,6 +90,14 @@ describe('Discovery', () => {
     await h.client.channels();
     assert.equal(h.last().path, '/api/v1/channels');
   });
+
+  test('channelHealth reads what is wrong in the channel (Broadcast 3.13)', async () => {
+    const h = harness();
+    await h.client.discovery.channelHealth();
+    assert.deepEqual([h.last().method, h.last().path], ['GET', '/api/v1/channel_health']);
+    await h.client.channelHealth();
+    assert.equal(h.last().path, '/api/v1/channel_health');
+  });
 });
 
 describe('Subscribers', () => {
@@ -241,6 +249,9 @@ describe('Broadcasts', () => {
 
     await h.client.broadcasts.statisticsLinks(5);
     assert.equal(h.last().path, '/api/v1/broadcasts/5/statistics/links');
+
+    await h.client.broadcasts.diagnostics(5);
+    assert.deepEqual([h.last().method, h.last().path], ['GET', '/api/v1/broadcasts/5/diagnostics']);
   });
 });
 
@@ -297,6 +308,19 @@ describe('Sequences', () => {
 
     await h.client.sequences.diagnostics(3);
     assert.deepEqual([h.last().method, h.last().path], ['GET', '/api/v1/sequences/3/diagnostics']);
+  });
+
+  test('listSubscribers sends the filters only when given (Broadcast 3.13)', async () => {
+    const h = harness();
+    await h.client.sequences.listSubscribers(3, { status: 'active', step_id: 5, waiting_for_room: true });
+    assert.equal(h.last().path, '/api/v1/sequences/3/list_subscribers');
+    assert.equal(h.last().query.toString(), 'page=1&status=active&step_id=5&waiting_for_room=true');
+
+    await h.client.sequences.listSubscribers(3, { waiting_for_room: false });
+    assert.equal(h.last().query.toString(), 'page=1&waiting_for_room=false');
+
+    await h.client.sequences.listSubscribers(3);
+    assert.equal(h.last().query.toString(), 'page=1');
   });
 
   test('steps wrap attributes under sequence_step', async () => {
@@ -593,6 +617,9 @@ describe('Email servers', () => {
     await h.client.emailServers.copyToChannel(8, 42);
     assert.equal(h.last().path, '/api/v1/email_servers/8/copy_to_channel');
     assert.deepEqual(h.last().body, { target_channel_id: 42 });
+
+    await h.client.emailServers.usage(8);
+    assert.deepEqual([h.last().method, h.last().path], ['GET', '/api/v1/email_servers/8/usage']);
   });
 
   // The data-loss guard. The API returns credentials bullet-masked; writing one

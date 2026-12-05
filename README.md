@@ -221,6 +221,8 @@ await client.broadcasts.cancelSchedule(id);
 await client.broadcasts.statistics(id);
 await client.broadcasts.statisticsTimeline(id);
 await client.broadcasts.statisticsLinks(id);
+// Why a broadcast is slow, stuck or failing (Broadcast 3.13+): progress, pacing, errors, server room, findings
+await client.broadcasts.diagnostics(id);
 ```
 
 ### Sequences
@@ -232,6 +234,8 @@ await client.sequences.create({ label: 'Onboarding' });
 await client.sequences.addSubscriber(id, { email: 'ada@example.com' });
 await client.sequences.removeSubscriber(id, 'ada@example.com');
 await client.sequences.listSubscribers(id, { page: 1 });
+// Filters (Broadcast 3.13+): status, step_id, waiting_for_room
+await client.sequences.listSubscribers(id, { status: 'active', step_id: 5, waiting_for_room: true });
 // Why subscribers do or do not get the email (Broadcast 3.13+): backlog, server room, errors, findings
 await client.sequences.diagnostics(id);
 
@@ -389,6 +393,8 @@ await client.emailServers.list();
 await client.emailServers.create({ name: 'SES', ... });
 await client.emailServers.testConnection(id);
 await client.emailServers.copyToChannel(id, targetChannelId);  // admin token
+// Hourly limit used by email type, room left, provider block, what waits, findings (Broadcast 3.13+)
+await client.emailServers.usage(id);
 ```
 
 **Credential redaction guard.** The API returns credentials bullet-masked
@@ -497,6 +503,7 @@ This is the only endpoint that accepts `Idempotency-Key`.
 ```ts
 await client.whoami();   // token identity and permissions
 await client.status();   // channel readiness — check before a send
+await client.channelHealth();  // what is wrong in the channel; findings name the next diagnostics call (3.13+)
 await client.prime();    // full capability manifest
 await client.skill();    // plain-text agent skill manifest (a string)
 ```

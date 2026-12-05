@@ -58,6 +58,11 @@ export class EmailServers extends BaseResource {
     return this.httpPost<T>(`/api/v1/email_servers/${id}/copy_to_channel`, { target_channel_id: targetChannelId });
   }
 
+  /** Hourly limit used by email type, room left per type, a provider block, what waits for room, findings (Broadcast 3.13+). */
+  usage<T = any>(id: Id): Promise<T> {
+    return this.httpGet<T>(`/api/v1/email_servers/${id}/usage`);
+  }
+
   private scrubRedacted(attrs: Params): Params {
     const scrubbed: Params = {};
 

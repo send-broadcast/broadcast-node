@@ -146,6 +146,10 @@ export class Broadcast {
     return this.discovery.channels<T>();
   }
 
+  channelHealth<T = any>(): Promise<T> {
+    return this.discovery.channelHealth<T>();
+  }
+
   /** @internal */
   request<T = any>(
     method: HttpMethod,

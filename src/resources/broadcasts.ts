@@ -58,4 +58,9 @@ export class Broadcasts extends BaseResource {
   statisticsLinks<T = any>(id: Id, params: Params = {}): Promise<T> {
     return this.httpGet<T>(`/api/v1/broadcasts/${id}/statistics/links`, params);
   }
+
+  /** Why a broadcast is slow, stuck or failing: progress, pacing, errors, server room, an estimate, findings (Broadcast 3.13+). */
+  diagnostics<T = any>(id: Id): Promise<T> {
+    return this.httpGet<T>(`/api/v1/broadcasts/${id}/diagnostics`);
+  }
 }
