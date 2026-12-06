@@ -255,6 +255,25 @@ await client.sequences.deleteStep(id, stepId);
 Steps hang off `sequences` rather than a top-level resource, matching the
 nested routes.
 
+**Drafts (Broadcast 3.14+).** While subscribers are on a sequence's steps
+(`live` in the sequence JSON), step creates, updates, deletes and moves go to an
+unpublished draft: the response has the warning `saved_to_draft`, and
+subscribers keep following the published steps until you publish. Sequence
+settings and the entry tag apply at once. Step ids stay the same.
+
+```ts
+// Either version of the steps (default: the draft when one exists)
+await client.sequences.listSteps(id, { version: 'live' });
+await client.sequences.getStep(id, stepId, { version: 'draft' });
+await client.sequences.get(id, { includeSteps: true, version: 'live' });
+// What publishing changes and where subscribers on removed steps move; publishable, errors
+await client.sequences.draft(id);
+// Make the draft live (cannot be undone). ValidationError with errors[].code when it cannot.
+await client.sequences.publish(id);
+// Or drop it; the published steps stay
+await client.sequences.discardDraft(id);
+```
+
 ### Segments, templates, opt-in forms
 
 ```ts
@@ -589,7 +608,7 @@ integration requires.
 |----------|----------------|------------------|
 | Transactional Emails | `transactionals_read` -- get delivery status | `transactionals_write` -- send emails |
 | Subscribers | `subscribers_read` -- list, find | `subscribers_write` -- create, update, tag, deactivate, unsubscribe, redact |
-| Sequences | `sequences_read` -- list, get, list steps | `sequences_write` -- create, update, delete, manage steps, enroll subscribers |
+| Sequences | `sequences_read` -- list, get, list steps, draft | `sequences_write` -- create, update, delete, manage steps, publish, discardDraft, enroll subscribers |
 | Broadcasts | `broadcasts_read` -- list, get, statistics | `broadcasts_write` -- create, update, delete, send, schedule |
 | Segments | `segments_read` -- list, get | `segments_write` -- create, update, delete |
 | Templates | `templates_read` -- list, get, channel design | `templates_write` -- create, update, delete |

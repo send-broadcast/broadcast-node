@@ -50,6 +50,7 @@ export type {
   SubscriberEngagementType,
 } from './resources/subscribers.ts';
 export type { TopicParams } from './resources/topics.ts';
+export type { SequenceStepVersion } from './resources/sequences.ts';
 export type {
   FileAsset,
   FileAssetSource,

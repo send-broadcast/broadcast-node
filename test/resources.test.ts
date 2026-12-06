@@ -372,6 +372,35 @@ describe('Sequences', () => {
     await h.client.sequences.deleteStep(3, 9);
     assert.deepEqual([h.last().method, h.last().path], ['DELETE', '/api/v1/sequences/3/steps/9']);
   });
+
+  test('draft, publish and discardDraft (Broadcast 3.14)', async () => {
+    const h = harness();
+    await h.client.sequences.draft(3);
+    assert.deepEqual([h.last().method, h.last().path], ['GET', '/api/v1/sequences/3/draft']);
+
+    await h.client.sequences.publish(3);
+    assert.deepEqual([h.last().method, h.last().path], ['POST', '/api/v1/sequences/3/publish']);
+
+    await h.client.sequences.discardDraft(3);
+    assert.deepEqual([h.last().method, h.last().path], ['DELETE', '/api/v1/sequences/3/draft']);
+  });
+
+  test('version is sent only when given (Broadcast 3.14)', async () => {
+    const h = harness();
+    await h.client.sequences.listSteps(3, { version: 'live' });
+    assert.equal(h.last().path, '/api/v1/sequences/3/steps');
+    assert.equal(h.last().query.toString(), 'version=live');
+
+    await h.client.sequences.listSteps(3);
+    assert.equal(h.last().query.toString(), '');
+
+    await h.client.sequences.getStep(3, 9, { version: 'draft' });
+    assert.equal(h.last().path, '/api/v1/sequences/3/steps/9');
+    assert.equal(h.last().query.toString(), 'version=draft');
+
+    await h.client.sequences.get(3, { includeSteps: true, version: 'live' });
+    assert.equal(h.last().query.toString(), 'include_steps=true&version=live');
+  });
 });
 
 describe('Topics', () => {
