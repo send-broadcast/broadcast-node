@@ -183,6 +183,9 @@ deterministic, so retrying is pure latency.
 ```ts
 await client.subscribers.list({ page: 1, is_active: true, tags: ['vip'] });
 await client.subscribers.find('ada@example.com');
+// Sends, opens, clicks, bounces, complaints and unsubscribes, newest first (Broadcast 3.14+); by email or id
+await client.subscribers.engagement({ email: 'ada@example.com' });
+await client.subscribers.engagement({ id: 42, type: 'clicked', page: 2 });
 await client.subscribers.create({ email: 'ada@example.com', tags: ['vip'] });
 await client.subscribers.update('ada@example.com', { first_name: 'Ada' });
 await client.subscribers.addTags('ada@example.com', ['beta']);
@@ -223,6 +226,9 @@ await client.broadcasts.statisticsTimeline(id);
 await client.broadcasts.statisticsLinks(id);
 // Why a broadcast is slow, stuck or failing (Broadcast 3.13+): progress, pacing, errors, server room, findings
 await client.broadcasts.diagnostics(id);
+// The email as sent (Broadcast 3.14+): subject, preheader, html, text; merge tags for one subscriber or sample values
+await client.broadcasts.rendered(id);
+await client.broadcasts.rendered(id, { subscriber_id: 42 });
 ```
 
 ### Sequences
@@ -563,6 +569,15 @@ silently when creating an endpoint. `SUBSCRIBER_EVENTS` includes
 `subscribers.purged` and `subscribers.purge_failed`: a purge of the whole
 list sends one of these instead of a `subscriber.deleted` per subscriber.
 
+```ts
+// Delivery log of an endpoint; each item carries webhook_event_id
+await client.webhookEndpoints.deliveries(endpointId, { page: 1 });
+// Send a delivery's event again now (Broadcast 3.14+): a new delivery with the same
+// event id (drop event ids you already handled) and a new timestamp and signature.
+// status is 'queued', or 'held' while the endpoint is delayed.
+await client.webhookEndpoints.retryDelivery(endpointId, deliveryId);
+```
+
 ---
 
 ## API Token Permissions
@@ -580,7 +595,7 @@ integration requires.
 | Templates | `templates_read` -- list, get, channel design | `templates_write` -- create, update, delete |
 | Opt-In Forms | `opt_in_forms_read` -- list, get, analytics | `opt_in_forms_write` -- create, update, delete, create_variant, duplicate |
 | Email Servers | `email_servers_read` -- list, get | `email_servers_write` -- create, update, delete, test_connection, copy_to_channel (admin) |
-| Webhook Endpoints | `webhook_endpoints_read` -- list, get, deliveries | `webhook_endpoints_write` -- create, update, delete, test |
+| Webhook Endpoints | `webhook_endpoints_read` -- list, get, deliveries | `webhook_endpoints_write` -- create, update, delete, test, retryDelivery |
 | Autopilot | `autopilot_read` -- list, get, runs | `autopilot_write` -- create, update, delete, activate, pause, deactivate, trigger_run |
 | File Assets | `file_assets_read` -- list, get | `file_assets_write` -- upload, uploadBase64, delete |
 | Channel Settings | `channel_settings_read` -- channel settings, brand kit | `channel_settings_write` -- update channel settings and the brand kit |

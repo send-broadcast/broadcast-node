@@ -1,4 +1,4 @@
-import { BaseResource, wrapIn, type Id, type Params } from './base.ts';
+import { BaseResource, compact, wrapIn, type Id, type Params } from './base.ts';
 
 export interface ScheduleParams extends Params {
   scheduled_send_at: string;
@@ -62,5 +62,15 @@ export class Broadcasts extends BaseResource {
   /** Why a broadcast is slow, stuck or failing: progress, pacing, errors, server room, an estimate, findings (Broadcast 3.13+). */
   diagnostics<T = any>(id: Id): Promise<T> {
     return this.httpGet<T>(`/api/v1/broadcasts/${id}/diagnostics`);
+  }
+
+  /**
+   * The email as the send builds it: subject, preheader, html (the whole document, with the
+   * footer, open pixel and tracked links) and text. `subscriber_id` runs the merge tags for that
+   * subscriber (needs the subscribers read permission too); without it the merge tags get the
+   * preview's sample values. Read-only (Broadcast 3.14+).
+   */
+  rendered<T = any>(id: Id, params: { subscriber_id?: Id } = {}): Promise<T> {
+    return this.httpGet<T>(`/api/v1/broadcasts/${id}/rendered`, compact(params));
   }
 }

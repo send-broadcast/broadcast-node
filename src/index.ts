@@ -41,7 +41,14 @@ export { MAX_IDEMPOTENCY_KEY_LENGTH } from './resources/transactionals.ts';
 export { FILE_ASSET_CONTENT_TYPES } from './resources/file-assets.ts';
 export { TRIGGER_FREQUENCIES, type TriggerFrequency } from './resources/opt-in-forms.ts';
 
-export type { SubscriberListParams, SubscriberCreateParams, SubscriberUpdateOptions, DoubleOptInOptions } from './resources/subscribers.ts';
+export type {
+  SubscriberListParams,
+  SubscriberCreateParams,
+  SubscriberUpdateOptions,
+  DoubleOptInOptions,
+  SubscriberEngagementParams,
+  SubscriberEngagementType,
+} from './resources/subscribers.ts';
 export type { TopicParams } from './resources/topics.ts';
 export type {
   FileAsset,

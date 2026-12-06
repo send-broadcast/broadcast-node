@@ -16,6 +16,25 @@ export interface SubscriberListParams extends Params {
   custom_data?: Record<string, unknown>;
 }
 
+export type SubscriberEngagementType =
+  | 'sent'
+  | 'delivered'
+  | 'opened'
+  | 'machine_opened'
+  | 'clicked'
+  | 'bot_clicked'
+  | 'bounced'
+  | 'complained'
+  | 'unsubscribed';
+
+/** Name the subscriber by `email` or `id`. */
+export interface SubscriberEngagementParams extends Params {
+  email?: string;
+  id?: Id;
+  type?: SubscriberEngagementType;
+  page?: number;
+}
+
 export interface SubscriberUpdateOptions {
   customDataMode?: 'replace' | 'merge';
 }
@@ -63,6 +82,20 @@ export class Subscribers extends BaseResource {
 
   find<T = any>(email: string): Promise<T> {
     return this.httpGet<T>('/api/v1/subscribers/find.json', { email });
+  }
+
+  /**
+   * A subscriber's sends, opens, clicks, bounces, complaints and unsubscribes in this channel,
+   * newest first, 250 per page (with `pagination`). Name the subscriber by `email` or `id`
+   * (Broadcast 3.14+).
+   */
+  engagement<T = any>(params: SubscriberEngagementParams): Promise<T> {
+    if (params.email === undefined && params.id === undefined) {
+      throw new TypeError('engagement needs email or id');
+    }
+
+    const query = compact({ email: params.email, id: params.id, type: params.type, page: params.page });
+    return this.httpGet<T>('/api/v1/subscribers/engagement', query);
   }
 
   /**

@@ -119,6 +119,18 @@ describe('Subscribers', () => {
     assert.equal(h.last().query.get('email'), 'a@b.com');
   });
 
+  test('engagement names the subscriber by email or id (Broadcast 3.14)', async () => {
+    const h = harness();
+    await h.client.subscribers.engagement({ email: 'a@b.com' });
+    assert.deepEqual([h.last().method, h.last().path], ['GET', '/api/v1/subscribers/engagement']);
+    assert.equal(h.last().query.toString(), 'email=a%40b.com');
+
+    await h.client.subscribers.engagement({ id: 7, type: 'clicked', page: 2 });
+    assert.equal(h.last().query.toString(), 'id=7&type=clicked&page=2');
+
+    assert.throws(() => h.client.subscribers.engagement({}), TypeError);
+  });
+
   test('create wraps attributes under subscriber', async () => {
     const h = harness();
     await h.client.subscribers.create({ email: 'a@b.com', first_name: 'Ada', tags: ['vip'] });
@@ -252,6 +264,16 @@ describe('Broadcasts', () => {
 
     await h.client.broadcasts.diagnostics(5);
     assert.deepEqual([h.last().method, h.last().path], ['GET', '/api/v1/broadcasts/5/diagnostics']);
+  });
+
+  test('rendered sends subscriber_id only when given (Broadcast 3.14)', async () => {
+    const h = harness();
+    await h.client.broadcasts.rendered(5);
+    assert.deepEqual([h.last().method, h.last().path], ['GET', '/api/v1/broadcasts/5/rendered']);
+    assert.equal(h.last().query.toString(), '');
+
+    await h.client.broadcasts.rendered(5, { subscriber_id: 42 });
+    assert.equal(h.last().query.toString(), 'subscriber_id=42');
   });
 });
 
@@ -687,6 +709,12 @@ describe('Webhook endpoints', () => {
     await h.client.webhookEndpoints.deliveries(1, { page: 2 });
     assert.equal(h.last().path, '/api/v1/webhook_endpoints/1/deliveries');
     assert.equal(h.last().query.get('page'), '2');
+  });
+
+  test('retryDelivery sends a delivery again (Broadcast 3.14)', async () => {
+    const h = harness();
+    await h.client.webhookEndpoints.retryDelivery(1, 55);
+    assert.deepEqual([h.last().method, h.last().path], ['POST', '/api/v1/webhook_endpoints/1/deliveries/55/retry']);
   });
 });
 
