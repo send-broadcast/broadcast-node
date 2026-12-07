@@ -4,6 +4,8 @@ export interface SubscriberListParams extends Params {
   page?: number;
   is_active?: boolean;
   source?: string;
+  /** Exact match on the campaign the subscriber signed up with (Broadcast 3.15+). */
+  signup_campaign?: string;
   /** ISO-8601. An unparseable value is *ignored* by the server and returns a warning. */
   created_after?: string;
   created_before?: string;
@@ -51,6 +53,8 @@ export interface SubscriberCreateParams extends Params {
   last_name?: string;
   is_active?: boolean;
   source?: string;
+  /** The utm_campaign the person signed up with, max 100 characters (Broadcast 3.15+). */
+  signup_campaign?: string;
   subscribed_at?: string;
   ip_address?: string;
   tags?: string[];
